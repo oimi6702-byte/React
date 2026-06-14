@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React + Firebase Auth | Israel Odukoya</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 400px; margin: 50px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; margin-bottom: 20px; color: #0a3d62; }
+        input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #0a3d62; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #0e5a8a; }
+        .error { color: red; margin-top: 10px; text-align: center; }
+        .link { text-align: center; margin-top: 15px; }
+        .link a { color: #0a3d62; cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script>
+        // Your Firebase configuration (already inserted)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQhlJ5wzYkcj4MCMx3NHTsq4wGY7qSKfA",
+            authDomain: "israel-auth-n.firebaseapp.com",
+            projectId: "israel-auth-n",
+            storageBucket: "israel-auth-n.firebasestorage.app",
+            messagingSenderId: "1053935121744",
+            appId: "1:1053935121744:web:1983f06029aedff63ca855",
+            measurementId: "G-M6XF6D57G0"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        // React Component
+        function App() {
+            const [email, setEmail] = React.useState('');
+            const [password, setPassword] = React.useState('');
+            const [user, setUser] = React.useState(null);
+            const [error, setError] = React.useState('');
+            const [isLogin, setIsLogin] = React.useState(true);
+
+            React.useEffect(() => {
+                const unsubscribe = auth.onAuthStateChanged(setUser);
+                return unsubscribe;
+            }, []);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                try {
+                    if (isLogin) {
+                        await auth.signInWithEmailAndPassword(email, password);
+                    } else {
+                        await auth.createUserWithEmailAndPassword(email, password);
+                    }
+                } catch (err) {
+                    setError(err.message);
+                }
+            };
+
+            const handleLogout = () => auth.signOut();
+
+            if (user) {
+                return React.createElement('div', { className: 'container' },
+                    React.createElement('h2', null, 'Welcome, ' + user.email),
+                    React.createElement('button', { onClick: handleLogout }, 'Log Out')
+                );
+            }
+
+            return React.createElement('div', { className: 'container' },
+                React.createElement('h2', null, isLogin ? 'Login' : 'Create Account'),
+                React.createElement('form', { onSubmit: handleSubmit },
+                    React.createElement('input', { type: 'email', placeholder: 'Email', value: email, onChange: e => setEmail(e.target.value), required: true }),
+                    React.createElement('input', { type: 'password', placeholder: 'Password', value: password, onChange: e => setPassword(e.target.value), required: true }),
+                    React.createElement('button', { type: 'submit' }, isLogin ? 'Login' : 'Sign Up')
+                ),
+                React.createElement('div', { className: 'link' },
+                    React.createElement('a', { onClick: () => setIsLogin(!isLogin) }, isLogin ? 'Need an account? Sign Up' : 'Already have an account? Login')
+                ),
+                error && React.createElement('div', { className: 'error' }, error)
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+    </script>
+</body>
+</html>
